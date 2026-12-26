@@ -1,0 +1,12 @@
+node_modules
+.next
+.data
+.vercel
+.env
+.env.local
+*.tsbuildinfo
+*.log
+.DS_Store
+Thumbs.db
+next-env.d.ts
+AGENTS.md
