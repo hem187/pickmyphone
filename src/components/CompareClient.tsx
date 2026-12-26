@@ -66,10 +66,49 @@ export function CompareClient({ initial }: { initial: Phone[] }) {
           <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={onlyDiff} onChange={(e) => setOnlyDiff(e.target.checked)} className="h-4 w-4 accent-[rgb(var(--accent))]" /> Show only differences</label>
           <button onClick={copy} className="inline-flex items-center gap-1.5 rounded-full border border-line px-4 py-2 text-sm font-semibold hover:bg-fg/10">{copied ? <Check size={15} /> : <Link2 size={15} />} <span aria-live="polite">{copied ? "Link copied" : "Copy link"}</span></button>
         </div>
-        <div className="mt-4 overflow-x-auto rounded-3xl border border-line bg-card">
+
+        {/* Mobile view: label above equal side-by-side columns so nothing is cut off */}
+        <div className="mt-4 pb-8 md:hidden">
+          <div className="grid grid-cols-2 gap-2.5">
+            {chosen.map((p) => (
+              <div key={p.id} className="relative rounded-2xl border border-line bg-card p-3">
+                <button onClick={() => toggleCompare(p.id)} aria-label={`Remove ${p.model}`} className="absolute right-2 top-2 rounded-full p-1 text-muted hover:text-fg"><X size={15} /></button>
+                <div className="mx-auto mb-2.5 flex h-24 w-20 items-center justify-center rounded-xl bg-bg2 p-2">
+                  <PhoneArt color={p.color} brand={p.brand} imageUrl={p.imageUrl} className="h-20 w-auto" />
+                </div>
+                <p className="text-[11px] text-muted">{p.brand}</p>
+                <Link href={`/phone/${p.id}`} className="block font-display text-sm font-semibold leading-snug hover:underline">{p.model}</Link>
+              </div>
+            ))}
+          </div>
+
+          <div className="mt-4 divide-y divide-line/60 overflow-hidden rounded-3xl border border-line bg-card">
+            {rows.length === 0 && <p className="p-5 text-center text-sm text-muted">These phones are the same in every row.</p>}
+            {rows.map((r) => {
+              const win = winners(r, chosen);
+              return (
+                <div key={r.label} className="p-3.5">
+                  <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted">{r.label}</p>
+                  <div className="grid grid-cols-2 gap-2">
+                    {chosen.map((p, i) => (
+                      <div key={p.id} className={`rounded-2xl p-2.5 text-[13px] leading-snug ${win[i] ? "border border-accent/35 bg-accent/10 font-semibold" : "bg-bg2/60"}`}>
+                        {chosen.length > 2 && <span className="mb-1 block truncate text-[10px] font-medium uppercase tracking-wide text-muted">{p.model}</span>}
+                        <span className="break-words">{r.value(p)}</span>
+                        {win[i] && <span className="mt-1.5 inline-block rounded-full bg-accent/20 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-accent">Best</span>}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Desktop view: full side-by-side table */}
+        <div className="mt-4 hidden overflow-x-auto rounded-3xl border border-line bg-card md:block">
           <table style={{ minWidth: 160 + chosen.length * 200 }} className="w-full border-collapse text-sm">
             <thead><tr>
-              <th className="sticky left-0 z-10 w-28 bg-card p-4 sm:w-40 text-left font-normal text-muted"><span className="sr-only">Feature</span></th>
+              <th className="sticky left-0 z-10 w-40 bg-card p-4 text-left font-normal text-muted"><span className="sr-only">Feature</span></th>
               {chosen.map((p) => (
                 <th key={p.id} className="p-4 text-left align-top">
                   <div className="flex items-start justify-between gap-2">
@@ -87,7 +126,7 @@ export function CompareClient({ initial }: { initial: Phone[] }) {
                   <tr key={r.label} className="border-t border-line/60">
                     <th scope="row" className="sticky left-0 z-10 bg-card p-4 text-left align-top font-normal text-muted">{r.label}</th>
                     {chosen.map((p, i) => (
-                      <td key={p.id} className={`p-4 align-top ${win[i] ? "bg-accent/10 font-semibold" : ""}`}>{r.value(p)}{win[i] && <span className="mt-1 block text-xs font-semibold text-accent">Best</span>}</td>))}
+                      <td key={p.id} className={`p-4 align-top ${win[i] ? "bg-accent/10 font-semibold" : ""}`}>{r.value(p)}{win[i] && <span className="mt-1 inline-block rounded-full bg-accent/20 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-accent">Best</span>}</td>))}
                   </tr>);
               })}
             </tbody>
