@@ -22,7 +22,6 @@ export function QuizClient() {
   const [custom, setCustom] = useState("");
   const [choosing, setChoosing] = useState(false);
   const init = useRef(false);
-  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   const editing = sp.get("edit") === "1";
   const qs = visibleQuestions(answers);
@@ -31,7 +30,6 @@ export function QuizClient() {
   useEffect(() => {
     if (!ready || sp.get("new") !== "1") return;
     init.current = true;
-    clearTimeout(timer.current);
     resetAnswers(); setIdx(0); setError(null); setCustom(""); setChoosing(true);
     router.replace("/quiz");
   }, [ready, sp, resetAnswers, router]);
@@ -52,7 +50,6 @@ export function QuizClient() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready]);
 
-  useEffect(() => () => clearTimeout(timer.current), []);
   useEffect(() => { if (q?.key === "budget" && answers.budget?.id === "custom") setCustom(String(answers.budget.max ?? "")); }, [q?.key, answers.budget]);
 
   const advance = useCallback((a: Answers) => {
@@ -81,14 +78,15 @@ export function QuizClient() {
 
   const pick = (opt: Option) => {
     if (!q) return;
-    clearTimeout(timer.current);
     setError(null);
     let next: Answers = answers;
     if (q.key === "budget") {
-      next = { ...answers, budget: { id: opt.id, min: opt.min ?? 0, max: opt.max ?? null } };
+      const same = answers.budget?.id === opt.id;
+      next = { ...answers, budget: same ? undefined : { id: opt.id, min: opt.min ?? 0, max: opt.max ?? null } };
       setCustom("");
     } else if (q.type === "single") {
-      next = { ...answers, [q.key]: opt.id } as Answers;
+      const same = answers[q.key] === opt.id;
+      next = { ...answers, [q.key]: same ? undefined : opt.id } as Answers;
     } else if (q.type === "multi") {
       const cur = (answers[q.key] as string[]) ?? [];
       let upd: string[];
@@ -108,7 +106,6 @@ export function QuizClient() {
       next = { ...answers, priorities: upd };
     }
     setAnswers(next);
-    if (q.type === "single" || q.type === "budget") timer.current = setTimeout(() => advance(next), 380);
   };
 
   const cycleBrand = (b: string) => {
@@ -150,7 +147,11 @@ export function QuizClient() {
     return false;
   };
   const isLast = idx >= qs.length - 1;
-  const hint = q.type === "multi" && (answers[q.key] as string[]).length === 0 ? "Choose all that apply" : null;
+  const hint = q.type === "multi" && (answers[q.key] as string[]).length === 0
+    ? "Choose all that apply"
+    : (q.type === "single" || q.key === "budget")
+      ? "Click an option to select it, or click again to unselect."
+      : null;
 
   return (
     <div className="mx-auto max-w-3xl px-4 pb-32 pt-8 sm:px-6 sm:pt-12">
