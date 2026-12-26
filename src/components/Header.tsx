@@ -31,7 +31,7 @@ export function Header() {
 
   const tab = (n: (typeof NAV)[number]) => (
     <li key={n.href}>
-      <Link href={n.href} aria-current={active(n.href) ? "page" : undefined} className={`flex flex-col items-center gap-1 rounded-2xl py-2 text-[11px] ${active(n.href) ? "bg-fg/10 font-semibold text-fg" : "text-muted"}`}>
+      <Link href={n.href} prefetch={true} aria-current={active(n.href) ? "page" : undefined} className={`flex flex-col items-center gap-1 rounded-2xl py-2 text-[11px] ${active(n.href) ? "bg-fg/10 font-semibold text-fg" : "text-muted"}`}>
         <span className="relative"><n.icon size={20} aria-hidden="true" className={active(n.href) ? "text-accent" : ""} />{n.href === "/compare" && count && <span className="absolute -right-4 -top-2">{count}</span>}</span>
         {n.label}
       </Link>
@@ -51,7 +51,7 @@ export function Header() {
           </Link>
           <nav aria-label="Main" className="hidden items-center rounded-full border border-line bg-card/60 p-1 md:flex" onPointerLeave={() => setHover(null)}>
             {NAV.map((n) => (
-              <Link key={n.href} href={n.href} onPointerEnter={() => setHover(n.href)} aria-current={active(n.href) ? "page" : undefined}
+              <Link key={n.href} href={n.href} prefetch={true} onPointerEnter={() => setHover(n.href)} aria-current={active(n.href) ? "page" : undefined}
                 className={`relative flex items-center gap-2 rounded-full px-3.5 py-2 text-sm font-medium transition-colors ${active(n.href) ? "bg-fg/10 text-fg" : "text-muted hover:text-fg"}`}>
                 {hover === n.href && <motion.span layoutId="nav-pill" className="absolute inset-0 rounded-full bg-fg/10" transition={{ type: "spring", stiffness: 400, damping: 34 }} />}
                 <n.icon size={16} aria-hidden="true" className={`relative ${active(n.href) ? "text-accent" : ""}`} /><span className="relative">{n.label}</span>{n.href === "/compare" && count}

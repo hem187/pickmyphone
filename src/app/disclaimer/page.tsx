@@ -1,7 +1,7 @@
 import { Footer } from "@/components/Footer";
 import { getPhones } from "@/lib/repo";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
 export const metadata = { title: "Disclaimer – PickMyPhone", description: "Where PickMyPhone's specs, prices and photos come from, which scores are estimates, and what to check before you buy." };
 
 const H = ({ children }: { children: React.ReactNode }) => <h2 className="mt-10 text-2xl font-semibold">{children}</h2>;

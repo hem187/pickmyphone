@@ -6,7 +6,7 @@ import { neutralRating, neutralScores, valueMap } from "@/lib/engine";
 import { getPhones } from "@/lib/repo";
 
 export const metadata = { title: "Phone rankings – PickMyPhone", description: "Phones sold in India ranked overall and by performance, camera, battery, display and value." };
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
 
 export default async function Rankings() {
   const { phones, note } = await getPhones();

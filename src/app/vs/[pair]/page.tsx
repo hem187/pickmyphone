@@ -12,7 +12,7 @@ import { stockNote } from "@/lib/specs";
 import { similarPhones, vsPath } from "@/lib/similar";
 import { CATS, CAT_LABEL } from "@/lib/types";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
 type Props = { params: Promise<{ pair: string }> };
 
 async function load(params: Props["params"]) {

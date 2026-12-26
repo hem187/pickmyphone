@@ -9,7 +9,7 @@ import { inr } from "@/lib/format";
 import { getPhones } from "@/lib/repo";
 import { gamingLabel, priceLabel } from "@/lib/specs";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
   const c = getChip((await params).id);

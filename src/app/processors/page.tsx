@@ -6,7 +6,7 @@ import { phonesWithChip, rankChips } from "@/lib/chips";
 import { getPhones } from "@/lib/repo";
 
 export const metadata = { title: "Mobile processor ranking – PickMyPhone", description: "Phone processors ranked by CPU and graphics speed, with the phones that use each one." };
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
 
 export default async function Processors() {
   const { phones, note } = await getPhones();
